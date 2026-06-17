@@ -164,6 +164,62 @@ Para no saturar a la IA:
 
 ---
 
+## 🌟 Técnicas Avanzadas de Prompting
+
+### Formato XML
+
+Estructurar el prompt con etiquetas XML mejora la precisión porque la IA distingue claramente cada sección:
+
+```xml
+<contexto>
+  Proyecto web con autenticación por email. Base de datos PostgreSQL.
+</contexto>
+
+<tarea>
+  Crea una función loginAction que valide email+contraseña.
+</tarea>
+
+<restricciones>
+  - Validación con Zod
+  - TypeScript estricto
+  - Sin console.log
+</restricciones>
+```
+
+**Por qué funciona**: las etiquetas XML actúan como separadores semánticos. La IA no confunde "esto es contexto" con "esto es lo que quiero".
+
+**Otras etiquetas útiles**: `<ejemplo>`, `<formato>`, `<no-hagas>`, `<pasos>`, `<input>`, `<output>`.
+
+### Dar Ejemplos (Few-Shot)
+
+La IA **replica el estilo** de lo que le muestras. Si le das un ejemplo, seguirá ese patrón:
+
+```
+❌ Sin ejemplo: La IA usa su estilo por defecto
+✅ Con ejemplo: "Así están hechos los componentes del proyecto:
+   [código de ejemplo]. Ahora crea este otro igual."
+```
+
+**Útil para**: mantener consistencia, código repetitivo (CRUD, tests), guiar formato de respuesta.
+
+### Pedir Análisis Crítico
+
+La IA tiende a estar de acuerdo contigo. Para obtener respuestas más robustas, pídele explícitamente **que se contradiga**:
+
+```
+"Antes de darme la solución final:
+1. ¿Qué suposiciones estoy haciendo que podrían ser falsas?
+2. ¿Qué casos borde no estoy cubriendo?
+3. ¿Qué podría salir mal en producción?
+4. ¿Hay una forma más simple?
+
+Ahora dame la solución definitiva."
+```
+
+Esto fuerza a la IA a buscar fallos en su propio razonamiento antes de responder.
+
+---
+
 ## Parte 4: Cómo Empezar un Proyecto Desde 0 🏗️
 
 Este es el flujo para arrancar cualquier proyecto con IA.
