@@ -33,316 +33,66 @@ MCP (Model Context Protocol) es un protocolo que permite a una IA conectarse con
 
 ---
 
-## Parte 2: MCP en Cline
+## Parte 2: Playwright MCP — Navegador real desde la IA
 
-Cline soporta MCP Servers que se comunican por **stdio** (entrada/salida estándar) o **HTTP**.
+[Playwright MCP](https://github.com/microsoft/playwright-mcp) es un servidor oficial de Microsoft que permite a la IA controlar un navegador Chromium real.
 
-### Cómo se configura
-
-Los MCP Servers se registran en la configuración de Cline:
-
-```json
-{
-  "mcpServers": {
-    "nombre-del-server": {
-      "command": "comando",
-      "args": ["arg1", "arg2"],
-      "env": {}
-    }
-  }
-}
-```
-
-En VS Code: **Settings → Cline → MCP Servers → Add Server**.
-
-### Cómo lo usa Cline
-
-1. Al iniciar, Cline conecta con los MCP Servers configurados
-2. Pregunta al servidor: "¿qué tools tienes?"
-3. Cuando tú pides algo que requiere una tool, Cline la ejecuta
-4. El resultado vuelve a Cline y este lo procesa
-
----
-
-## Parte 3: Playwright MCP Server
-
-### ¿Qué es Playwright?
-
-Playwright es una librería de Microsoft para automatizar navegadores (Chrome, Firefox, Edge, Safari). Permite:
+### Lo que puede hacer
 
 - Navegar a URLs
-- Hacer clic en elementos
-- Rellenar formularios
-- Hacer screenshots
-- Extraer texto usando el árbol de accesibilidad
+- Rellenar formularios, hacer clic, seleccionar opciones
+- Capturar el árbol de accesibilidad (snapshot) — mejor que screenshot
+- Tomar screenshots
 - Ejecutar JavaScript en la página
+- Manejar diálogos (alertas, confirmaciones)
+- Gestionar pestañas
 
-### ¿Por qué usarlo con Cline?
+### Cómo se usa
 
-Cline puede **ver y manipular páginas web en tiempo real** sin necesidad de modelos de visión. Playwright MCP usa el árbol de accesibilidad del navegador, que es estructurado y preciso, no píxeles.
+Una vez instalado, los comandos aparecen como herramientas disponibles en Cline. Ejemplo de flujo:
 
-```
-Tú: "Navega a index.html, rellena el formulario con Juan, haz clic en enviar y dime qué aparece"
+1. **Navegar**: `browser_navigate` → abre una URL
+2. **Rellenar**: `browser_type` → escribe en campos de texto
+3. **Seleccionar**: `browser_select_option` → elige opciones en desplegables
+4. **Hacer clic**: `browser_click` → pulsa botones o enlaces
+5. **Snapshot**: `browser_snapshot` → captura el árbol de accesibilidad
+6. **Screenshot**: `browser_take_screenshot` → captura de pantalla
 
-Cline: Llama a Playwright MCP → navega → escribe → hace clic → lee el snapshot de accesibilidad → te responde
-```
+### Modo headed vs headless
 
-### Cómo funciona la instalación (lo que hicimos)
+Por defecto el navegador se abre en **modo headed** (con ventana visible). Puedes ver cómo la IA navega, escribe y hace clic en tiempo real. La ventana aparece en tu escritorio, aunque puede quedar oculta tras otras ventanas.
 
-El proceso completo se divide en 3 pasos:
+Para modo invisible (sin ventana), añade `--headless` a los args.
 
-#### Paso 1: Leer la configuración existente
+### Demo en clase
 
-Antes de tocar nada, hay que leer el archivo `cline_mcp_settings.json` para no sobrescribir servidores que ya estén configurados.
-
-**Ruta en Windows:**
-```
-%APPDATA%\Code\User\globalStorage\saoudrizwan.claude-dev\settings\cline_mcp_settings.json
-```
-
-#### Paso 2: Instalar los navegadores
-
-Playwright necesita descargar los navegadores para funcionar. Aunque uses `npx`, la primera vez hay que instalar los binarios:
-
-```bash
-npx playwright install chromium
-```
-
-Esto descarga:
-- **Chromium** (~184 MB) — el navegador Chrome para testing
-- **FFmpeg** — para grabación de video
-- **Chrome Headless Shell** (~114 MB) — versión sin interfaz gráfica
-- **Winldd** — utilidad de sistema para Windows
-
-Los navegadores se instalan en:
-```
-%USERPROFILE%\AppData\Local\ms-playwright\
-```
-
-#### Paso 3: Configurar el MCP Server en Cline
-
-Se edita `cline_mcp_settings.json` para registrar el servidor. El nombre del servidor debe ser descriptivo, en este caso usamos `github.com/microsoft/playwright-mcp`.
-
-```json
-{
-  "mcpServers": {
-    "github.com/microsoft/playwright-mcp": {
-      "type": "stdio",
-      "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@latest"
-      ],
-      "disabled": false,
-      "autoApprove": [],
-      "timeout": 60
-    }
-  }
-}
-```
-
-**Detalles importantes:**
-- `"type": "stdio"` — se comunica por entrada/salida estándar
-- `"command": "npx"` — ejecuta el paquete sin instalarlo globalmente
-- `-y` — auto-confirma la descarga del paquete
-- `"timeout": 60` — 60 segundos de tiempo máximo por operación
-- `"disabled": false` — el servidor arranca automáticamente con Cline
-- `"autoApprove": []` — pedirá confirmación para cada tool (más seguro)
-
-> ⚠️ **Orden correcto**: primero instalar los navegadores, luego configurar el server. Si configuras el server antes de tener los navegadores, fallará al conectar.
-
-### Verificación
-
-Una vez configurado, Cline reconecta automáticamente los MCP Servers. Puedes verificar que funciona pidiendo algo como:
-
-```
-"Navega a https://example.com"
-```
-
-Si ves el título y contenido de la página en la respuesta, el servidor funciona.
-
-### Tools que expone Playwright MCP (vía @playwright/mcp)
-
-| Tool | ¿Qué hace? |
-|------|------------|
-| `browser_navigate` | Navega a una URL |
-| `browser_click` | Hace clic en un elemento |
-| `browser_type` | Escribe texto en un campo |
-| `browser_select_option` | Selecciona una opción en un dropdown |
-| `browser_snapshot` | Captura el árbol de accesibilidad (mejor que screenshot) |
-| `browser_take_screenshot` | Captura la pantalla como imagen |
-| `browser_evaluate` | Ejecuta JavaScript en la página |
-| `browser_fill_form` | Rellena múltiples campos de un formulario a la vez |
-| `browser_hover` | Pasa el ratón sobre un elemento |
-| `browser_drag` | Arrastra y suelta elementos |
-| `browser_press_key` | Pulsa una tecla |
-| `browser_wait_for` | Espera a que aparezca/desaparezca texto o pase un tiempo |
-| `browser_tabs` | Gestiona pestañas (abrir, cerrar, seleccionar) |
-| `browser_close` | Cierra la página actual |
-| `browser_resize` | Cambia el tamaño de la ventana |
-| `browser_console_messages` | Obtiene mensajes de la consola |
-| `browser_network_requests` | Lista peticiones de red |
-
-> 💡 Diferencia clave: `@playwright/mcp@latest` (de Microsoft) es el oficial y más moderno. Existe también `@anthropic-ai/mcp-playwright` que es una versión anterior. Usa siempre `@playwright/mcp@latest`.
-
-### Opciones avanzadas
-
-Playwright MCP acepta argumentos adicionales para personalizar su comportamiento:
-
-```
-npx @playwright/mcp@latest --headless --browser firefox --viewport-size 1280x720
-```
-
-| Argumento | Descripción |
-|-----------|-------------|
-| `--headless` | Ejecuta sin interfaz gráfica |
-| `--browser` | chrome, firefox, webkit o msedge |
-| `--viewport-size` | Tamaño de ventana ej: `1280x720` |
-| `--isolated` | No guarda perfil entre sesiones |
-| `--port` | Puerto para servidor HTTP (no stdio) |
-| `--caps=vision` | Activa tools por coordenadas (ratón) |
-| `--caps=pdf` | Activa generación de PDFs |
-| `--caps=network` | Activa mock de peticiones de red |
-| `--caps=storage` | Activa gestión de cookies y localStorage |
-| `--user-data-dir` | Ruta del perfil de navegador persistente |
-
-Ejemplo con opciones:
-```json
-{
-  "args": [
-    "-y",
-    "@playwright/mcp@latest",
-    "--headless",
-    "--viewport-size", "1920x1080",
-    "--caps=storage,network"
-  ]
-}
-```
-
-### Cómo lo usa Cline internamente
-
-1. Al iniciar, Cline lee `cline_mcp_settings.json`
-2. Lanza cada MCP Server como un proceso hijo (child process)
-3. Pregunta `ListTools` — "¿qué sabes hacer?"
-4. El servidor responde con la lista de tools disponibles
-5. Cuando pides algo, Cline ejecuta `CallTool` con los parámetros adecuados
-6. El servidor ejecuta la acción y devuelve el resultado
+1. Crea un `index.html` con un formulario (nombre, email, país, comentarios)
+2. Pide a Cline que navegue a `file:///ruta/del/index.html`
+3. Pídele que rellene el formulario y lo envíe
+4. Verás el navegador moverse solo
 
 ---
 
-## Parte 4: Proyecto Práctico
+## Parte 3: Otros MCP Servers interesantes
 
-### Paso 1: Crea un proyecto de prueba
+| MCP Server | Qué hace | Para qué usarlo en clase |
+|---|---|---|
+| **Playwright** | Controla un navegador real | Probar apps web, ver la IA interactuar visualmente |
+| **Filesystem** | Lee, escribe y organiza archivos | La IA puede mover proyectos, crear estructuras de carpetas |
+| **GitHub** | Gestiona repos, issues, PRs, commits | Conectar con el control de versiones desde el chat |
+| **SQLite / PostgreSQL** | Conecta a bases de datos y ejecuta SQL | Inspeccionar tablas, hacer consultas en tiempo real |
+| **Docker** | Gestiona contenedores e imágenes | Levantar entornos aislados para pruebas |
+| **Fetch / Web** | Descarga y parsea contenido web | Leer documentación, APIs o RSS directamente |
+| **Memory** | Almacena información persistente entre sesiones | La IA recuerda preferencias y contexto del proyecto |
 
-No necesitas instalar nada localmente. El MCP Server se ejecuta con `npx` directamente:
-
-```bash
-# Solo necesitas tener Node.js 18+ instalado
-node --version
-```
-
-### Paso 2: Configura el MCP Server en Cline
-
-Abre VS Code → Settings → Cline → MCP Servers y añade:
-
-```json
-{
-  "mcpServers": {
-    "playwright": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@latest"
-      ],
-      "disabled": false,
-      "autoApprove": [],
-      "timeout": 60
-    }
-  }
-}
-```
-
-### Paso 3: Abre `index.html`
-
-Abre en tu navegador el archivo `index.html` que está en la raíz del proyecto. Es una página con:
-
-- Un formulario (nombre, email, país, comentarios)
-- Un botón "Mostrar alerta"
-- Un botón "Incrementar contador"
-- Un enlace a Playwright.dev
-
-### Paso 4: Prueba comandos desde Cline
-
-Una vez configurado, puedes hacer cosas como:
-
-```
-"Navega a index.html y dime qué título tiene"
-```
-
-```
-"En index.html, rellena el formulario con nombre=Ana, email=ana@test.com,
-país=México, comentarios=Hola mundo, y haz clic en Enviar"
-```
-
-```
-"Haz clic en 'Incrementar contador' 3 veces y dime el resultado"
-```
-
-```
-"Saca un screenshot de index.html y guárdalo como demo.png"
-```
-
-```
-"Navega a https://playwright.dev y dime el título de la página"
-```
-
-Cada comando ejecuta las tools de Playwright automáticamente.
-
-### Paso 5: Automatiza una prueba simple (opcional)
-
-Puedes pedirle a Cline que escriba un script que automatice una prueba:
-
-```
-"Crea un script en Node.js que:
-1. Abra index.html
-2. Rellene el formulario
-3. Haga clic en Enviar
-4. Verifique que aparece el mensaje de éxito
-5. Haga un screenshot
-Usa Playwright directamente (sin MCP) para que el script sea autónomo"
-```
-
-Cline generará el script con Playwright API directamente, que puedes ejecutar sin Cline.
+Estos servidores se encuentran en directorios como [github.com/modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) o en los repos oficiales de cada herramienta.
 
 ---
 
-## Parte 5: Otros usos de MCP
+## Resumen
 
-Playwright es solo un ejemplo. MCP sirve para conectar Cline con cualquier cosa:
-
-| MCP Server | ¿Qué hace? |
-|------------|------------|
-| **Playwright** | Controla un navegador |
-| **Filesystem** | Lee y escribe archivos |
-| **GitHub** | Crea issues, PRs, revisa código |
-| **SQLite / PostgreSQL** | Consulta bases de datos |
-| **Docker** | Gestiona contenedores |
-| **Custom** | Tú creas el tuyo |
-
-Para ver la lista oficial de MCP Servers: https://github.com/modelcontextprotocol/servers
-
----
-
-## ⚡ Resumen
-
-```
-1. MCP = protocolo para conectar Cline con herramientas externas
-2. Tools = funciones que Cline puede ejecutar
-3. Playwright MCP = Cline controla un navegador real
-4. Configuración: JSON en MCP Servers de Cline
-5. Usos: tests, screenshots, scraping, automatización
-
-Paso a paso:
-1. Instalar navegadores: `npx playwright install chromium`
-2. Configurar el server en Cline (en cline_mcp_settings.json o desde la UI)
-3. Pedir a Cline que navegue, rellene, haga clic, etc.
+- MCP permite a la IA usar herramientas externas (navegador, archivos, bases de datos...)
+- Cada MCP Server expone **tools** y **resources**
+- Playwright MCP es el más visual: la IA controla un navegador real
+- La configuración va en `cline_mcp_settings.json`
+- Hay MCP Servers para casi cualquier necesidad: bases de datos, GitHub, Docker, archivos...
