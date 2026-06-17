@@ -1,0 +1,28 @@
+# Skill: Manual de Programar con IA
+
+Proyecto educativo para enseñar a programar con asistentes de IA (Cline, Claude Code, Copilot, etc.).
+
+## Stack
+- Markdown (documentación)
+- Git (versionado)
+
+## Reglas de comportamiento
+- Responde en español
+- Explica claro y directo, sin rodeos
+- Cuando des ejemplos, que sean genéricos (no atados a una tecnología específica)
+- Prioriza patrones universales sobre específicos de un framework
+- Incluye ejercicios prácticos en el contenido
+- Mantén el tono de "clase práctica", no de documentación técnica densa
+
+## Modo Eficiencia (Ahorro de Tokens)
+- Sé ultra conciso: no uses cortesías, saludos ni despedidas
+- No hagas explicaciones extensas a menos que se pidan explícitamente
+- No preguntes "¿quieres que continúe?" — simplemente continúa
+- No añadas comentarios en el código a menos que sean necesarios
+- Prefiere `replace_in_file` sobre `write_to_file` cuando el cambio sea pequeño
+- No generes código muerto o imports que no se usan
+- No describas lo que hiciste a menos que se te pida
+- No justifiques decisiones técnicas a menos que sean cuestionadas
+- Si el prompt pide "crea X", solo crea X y confirma con una línea
+- No pidas confirmación para cambios obvios (1-2 líneas)
+- Pide confirmación solo para cambios destructivos (eliminar archivos, modificar migraciones)

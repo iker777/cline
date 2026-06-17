@@ -180,7 +180,6 @@ Estructurar el prompt con etiquetas XML mejora la precisión porque la IA distin
 </tarea>
 
 <restricciones>
-  - Validación con Zod
   - TypeScript estricto
   - Sin console.log
 </restricciones>
@@ -217,6 +216,72 @@ Ahora dame la solución definitiva."
 ```
 
 Esto fuerza a la IA a buscar fallos en su propio razonamiento antes de responder.
+
+---
+
+## 🌟 Técnica: Planificar con Documentación en docs/
+
+Antes de escribir una sola línea de código, usa el **Plan Mode** para que la IA genere documentación de diseño en una carpeta `docs/`.
+
+### El flujo
+
+```
+En Plan Mode:
+"Vamos a planear el sistema de autenticación.
+
+Explora el proyecto, haz preguntas si necesitas más contexto,
+y genera documentación en docs/sistema-autenticacion.md con:
+
+1. Arquitectura propuesta
+2. Decisiones técnicas (y por qué)
+3. Plan de implementación paso a paso
+4. Posibles riesgos o problemas"
+```
+
+### Lo que genera la IA en docs/
+
+```markdown
+# docs/sistema-autenticacion.md
+
+## Arquitectura
+- NextAuth.js con proveedor Google + email/password
+- Middleware en edge que protege /dashboard/* y /admin/*
+- Sesión vía JWT en cookies HTTP-only (no database sessions)
+
+## Decisiones técnicas
+- JWT vs Database Sessions → JWT: más rápido, sin DB lookup en cada request
+- Middleware vs Layout → Middleware: corta en el edge antes de cargar la página
+- Por qué NextAuth.js → ya lo usamos en el proyecto, consistencia
+
+## Plan de implementación
+  Paso 1: Configurar NextAuth con proveedores Google y email
+  Paso 2: Crear middleware que protege rutas privadas
+  Paso 3: Crear página /auth/login con formulario
+  Paso 4: Crear componente UserMenu con información de sesión
+  Paso 5: Añadir tests de autenticación (login, logout, protección de rutas)
+
+## Riesgos
+- Las sesiones JWT no se pueden invalidar en servidor (si alguien roba un token)
+  → Mitigación: tokens de corta duración + refresh tokens
+```
+
+### Por qué funciona
+
+1. **Plan Mode es barato**: explorar y documentar consume pocos tokens
+2. **Tú mantienes el control**: revisas el plan antes de que se escriba código
+3. **La IA programa con contexto**: cuando pasas a Act Mode, la IA ya sabe exactamente qué hacer
+4. **Documentación viva**: `docs/` queda como referencia para ti y para futuras sesiones con la IA
+
+### Cuándo usarlo
+
+| Situación | ¿Planificar en docs/? |
+|-----------|----------------------|
+| Feature pequeña (1-2 archivos) | ❌ No hace falta |
+| Feature mediana (3-5 archivos) | ✅ Recomendado |
+| Feature grande (6+ archivos) | ✅ Obligatorio |
+| Refactor importante | ✅ Obligatorio |
+| Cambio de arquitectura | ✅ Obligatorio |
+| Bug simple | ❌ No hace falta |
 
 ---
 

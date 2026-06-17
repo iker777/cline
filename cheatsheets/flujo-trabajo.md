@@ -7,25 +7,37 @@ Guía rápida para usar en cualquier proyecto. Asume que usas **Git**, el asiste
 ## 🔁 Ciclo Ideal por Feature
 
 ```
-1️⃣ PLANIFICA (tú)
-   "Necesito X. ¿Cómo lo abordo?"
-   → Decide qué hacer antes de pedírselo a la IA
-
-2️⃣ PREPARA (tú)
-   → Haz commit o crea rama: git add . && git commit -m "checkpoint"
-   → Así puedes deshacer si la IA se equivoca
-
-3️⃣ PIDE (tú → IA)
-   → Prompt con Contexto + Comando + Constreñimiento
-   → Una sola cosa a la vez
-
-4️⃣ REVISA (tú)
-   → Mira el código generado. ¿Hace lo que pediste?
-   → ¿Hay errores de seguridad? ¿Cosas que sobran?
-
-5️⃣ REPITE O ACEPTA (tú)
-   → Si no está bien: ajusta el prompt y vuelve al paso 3
-   → Si está bien: haz commit
+╔══════════════════════════════════════════════════════════╗
+║                    CICLO COMPLETO                        ║
+╠══════════════════════════════════════════════════════════╣
+║                                                          ║
+║  1️⃣ PLAN MODE 🧠 (tú + IA)                             ║
+║     "Necesito [feature]. Vamos a planearla."             ║
+║     → IA explora el proyecto, pregunta si falta contexto ║
+║     → Tú y IA discutís el enfoque                        ║
+║     → IA genera documentación en docs/                   ║
+║       (arquitectura, decisiones, plan de implementación)  ║
+║                                                          ║
+║  2️⃣ REVISAS 📋 (tú)                                     ║
+║     → Lees la documentación en docs/                     ║
+║     → Apruebas, ajustas o descartas el plan               ║
+║                                                          ║
+║  3️⃣ PREPARA (tú)                                        ║
+║     → git add . && git commit -m "checkpoint"            ║
+║     → Así puedes deshacer si la IA se equivoca            ║
+║                                                          ║
+║  4️⃣ ACT MODE ⚡ (tú → IA, un paso a la vez)             ║
+║     "Implementa el Paso 1 según docs/[feature].md"        ║
+║     → IA genera código                                   ║
+║     → Tú revisas                                          ║
+║     → Si está mal: ajusta prompt y repite                 ║
+║     → Si está bien: commit                                ║
+║     → Siguiente paso                                     ║
+║                                                          ║
+║  5️⃣ CIERRE (tú)                                         ║
+║     → Actualiza docs/ si algo cambió durante la impl.     ║
+║                                                          ║
+╚══════════════════════════════════════════════════════════╝
 ```
 
 ```
@@ -65,11 +77,40 @@ git checkout -b ia/[descripcion]
 
 | Situación | Estructura del prompt |
 |-----------|-----------------------|
+| **Planear (Plan Mode)** | `Vamos a planear [feature]. Explora el proyecto, haz preguntas si falta contexto, y genera documentación en docs/[feature].md con: arquitectura, decisiones técnicas, plan de implementación paso a paso.` |
 | **Crear algo nuevo** | `Crea [X] en [ruta] que haga [Y]. Usa [librerías/patrones].` |
 | **Modificar algo** | `En [archivo], cambia [función A] para que [haga B]. No toques [C].` |
 | **Debuggear** | `Error: [mensaje]. Contexto: [qué pasaba]. Archivos: [rutas]. Causa raíz?` |
 | **Revisar código** | `Revisa este código. Busca: errores, seguridad, rendimiento.` |
 | **Refactorizar** | `Refactoriza [archivo]. Problema: [X]. Objetivo: [Y]. Paso a paso.` |
+
+---
+
+## 🏗️ Ejemplo de docs/ en acción
+
+Cuando planeas una feature, la IA te genera algo como esto en `docs/`:
+
+```markdown
+# docs/sistema-autenticacion.md
+
+## Arquitectura
+- NextAuth.js con proveedor Google + email
+- Middleware protege /dashboard/* y /admin/*
+- Sesión vía JWT en cookies HTTP-only
+
+## Decisiones técnicas
+- Por qué JWT y no database sessions: mejor rendimiento, sin DB lookup
+- Por qué middleware y no layout: más seguro, corta en el edge
+
+## Plan de implementación
+1. Setup NextAuth con proveedores Google y email
+2. Crear middleware que protege rutas
+3. Crear página de login /auth/login
+4. Crear componente UserMenu con sesión
+5. Tests de autenticación
+```
+
+Luego en Act Mode: "Implementa el paso 1 según docs/sistema-autenticacion.md"
 
 ---
 
@@ -82,6 +123,7 @@ git checkout -b ia/[descripcion]
 | Aceptar sin revisar | Revisar siempre el código generado |
 | Olvidar hacer commit antes | Commit o rama antes de empezar |
 | No saber qué quieres | Piensa antes de escribir el prompt |
+| Implementar sin planificar | Plan Mode → docs/ → Act Mode |
 
 ---
 

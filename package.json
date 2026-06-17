@@ -1,0 +1,13 @@
+{
+  "name": "cline",
+  "version": "1.0.0",
+  "description": "Manual para programar con asistentes de IA (Cline, Claude Code, Copilot, etc.) en **una sola clase**.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
